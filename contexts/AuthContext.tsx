@@ -4,6 +4,7 @@ import { storage } from '../lib/storage';
 import { database } from '../lib/database';
 import { useAuth as useSupabaseAuth } from '../hooks/useAuth';
 import { GoogleAuthService, AppleAuthService } from '../lib/auth';
+import { AUTH_CONFIG } from '../config/auth-config';
 import type { AppUser, Profile } from '../types/database';
 
 /**
@@ -156,6 +157,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     const updateUserState = async () => {
       try {
+        // Skip Supabase session handling in bypass mode
+        if (AUTH_CONFIG.BYPASS_AUTH) {
+          setIsLoading(false);
+          return;
+        }
+
         if (session?.user) {
           console.log('Updating user state for authenticated user:', session.user.id);
           
@@ -266,7 +273,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // This eliminates double storage writes and race conditions
 
   /**
-   * Sign in with email and password using Supabase
+   * Sign in with email and password using Supabase or bypass for testing
    * 
    * @param email - User's email address
    * @param password - User's password
@@ -276,6 +283,58 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsLoading(true);
     
     try {
+      // Check if we should bypass authentication for testing
+      if (AUTH_CONFIG.BYPASS_AUTH) {
+        if (email === AUTH_CONFIG.TEST_CREDENTIALS.email && password === AUTH_CONFIG.TEST_CREDENTIALS.password) {
+          // Create a mock user object
+          const mockUser: User = {
+            id: 'test-user-id-123',
+            email: AUTH_CONFIG.TEST_CREDENTIALS.email,
+            name: AUTH_CONFIG.TEST_CREDENTIALS.name,
+            isAuthenticated: true,
+            avatar_url: undefined,
+            bio: 'This is a test user for development purposes',
+            full_name: AUTH_CONFIG.TEST_CREDENTIALS.name,
+          };
+
+          // Create a mock profile
+          const mockProfile: Profile = {
+            id: 'test-user-id-123',
+            email: AUTH_CONFIG.TEST_CREDENTIALS.email,
+            full_name: AUTH_CONFIG.TEST_CREDENTIALS.name,
+            avatar_url: null,
+            bio: 'This is a test user for development purposes',
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          };
+
+          // Set the mock user and profile
+          setUser(mockUser);
+          setProfile(mockProfile);
+          setPendingVerificationEmail(null);
+
+          // Save to storage
+          try {
+            await storage.set(USER_STORAGE_KEY, mockUser);
+            await storage.setAuthStatus(true);
+          } catch (storageError) {
+            console.error('Failed to save mock user data to storage:', storageError);
+          }
+
+          return { success: true };
+        } else {
+          // Invalid test credentials
+          return {
+            success: false,
+            error: {
+              type: 'invalid_credentials',
+              message: `Invalid email or password. Use ${AUTH_CONFIG.TEST_CREDENTIALS.email} / ${AUTH_CONFIG.TEST_CREDENTIALS.password} for testing.`,
+            }
+          };
+        }
+      }
+
+      // Original Supabase authentication logic
       const { user: supabaseUser, session } = await database.signInWithEmail(email, password);
       
       if (supabaseUser && session) {
@@ -304,9 +363,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } finally {
       setIsLoading(false);
     }
-  };
-
-  /**
+  };  /**
    * Sign up with name, email and password using Supabase
    * 
    * @param name - User's full name
@@ -395,13 +452,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   /**
-   * Sign out the current user using Supabase
+   * Sign out the current user using Supabase or bypass for testing
    * Clears all user data and lets RootNavigator handle navigation
    */
   const signOut = async (): Promise<void> => {
     setIsLoading(true);
     
     try {
+      // If in bypass mode, just clear local state
+      if (AUTH_CONFIG.BYPASS_AUTH) {
+        setUser(null);
+        setProfile(null);
+        setPendingVerificationEmail(null);
+        
+        // Clear storage
+        try {
+          await storage.remove(USER_STORAGE_KEY);
+          await storage.setAuthStatus(false);
+        } catch (storageError) {
+          console.error('Failed to clear user data from storage:', storageError);
+        }
+        return;
+      }
+
       // Clear Supabase session
       await database.signOut();
       // Clear pending verification email

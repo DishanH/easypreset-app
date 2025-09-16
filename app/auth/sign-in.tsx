@@ -18,6 +18,11 @@ import Button from '../../src/shared/components/ui/Button';
 import { SocialAuthButtons } from '../../components/auth/SocialAuthButtons';
 import AuthErrorCard from '../../components/auth/AuthErrorCard';
 import { useAuth, useTheme } from '../../contexts';
+import { AUTH_CONFIG } from '../../config/auth-config';
+
+// TEST CREDENTIALS FOR BYPASS MODE:
+// Email: test@example.com
+// Password: password123
 
 const SignInScreen = () => {
   const { colors } = useTheme();
@@ -137,6 +142,15 @@ const SignInScreen = () => {
               onClose={handleCloseError}
               showCloseButton={true}
             />
+          )}
+
+          {/* Test Mode Indicator - only show when bypass is enabled */}
+          {AUTH_CONFIG.BYPASS_AUTH && (
+            <View style={[styles.testModeIndicator, { backgroundColor: colors.primary + '20' }]}>
+              <Text style={[styles.testModeText, { color: colors.primary }]}>
+                🧪 TEST MODE: Use {AUTH_CONFIG.TEST_CREDENTIALS.email} / {AUTH_CONFIG.TEST_CREDENTIALS.password}
+              </Text>
+            </View>
           )}
 
           <View style={styles.content}>
@@ -361,6 +375,17 @@ const styles = StyleSheet.create({
   footerLink: {
     fontWeight: '600',
     fontSize: 14,
+  },
+  testModeIndicator: {
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 16,
+    alignItems: 'center',
+  },
+  testModeText: {
+    fontSize: 12,
+    fontWeight: '600',
+    textAlign: 'center',
   },
 });
 
