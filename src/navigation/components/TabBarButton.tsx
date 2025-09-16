@@ -39,10 +39,10 @@ export default function TabBarButton({
       style={styles.tabButton}
     >
       <Animated.View style={[styles.iconContainer, iconAnimatedStyle]}>
-        {icon({ 
+        {typeof icon === 'function' ? icon({ 
           color: isFocused ? colors.primary : colors.icon, 
           size: 22 
-        })}
+        }) : null}
       </Animated.View>
     </TouchableOpacity>
   );

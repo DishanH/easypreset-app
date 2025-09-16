@@ -1,59 +1,20 @@
 import { FontAwesome5 } from "@expo/vector-icons";
-import { DrawerToggleButton } from "@react-navigation/drawer";
-import { useNavigation } from "@react-navigation/native";
 import { Tabs } from "expo-router";
 import * as React from "react";
-import { Platform, StyleSheet, View, TouchableOpacity } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import ScrollContextProvider from "../../src/providers/ScrollContextProvider";
-import TabBar from "../../src/navigation/components/TabBar";
-import AnimatedHeader from "../../src/shared/components/layout/AnimatedHeader";
 import { useTheme, HeaderProvider } from "../../contexts";
-import { feedback } from "../../lib/feedback";
-
-// Custom Drawer Toggle Button with circular background
-function CustomDrawerToggle(
-  props: React.ComponentProps<typeof DrawerToggleButton>
-) {
-  const { colors } = useTheme();
-  const navigation = useNavigation();
-
-  // Create a custom onPress handler that includes haptic feedback
-  const handlePress = () => {
-    feedback.navigate(); // Add haptic feedback
-    (navigation as any).openDrawer(); // Open the drawer
-  };
-
-  return (
-    <TouchableOpacity
-      style={[
-        styles.toggleButtonContainer,
-        { 
-          backgroundColor: colors.surface,
-          borderWidth: 1,
-          borderColor: colors.border,
-        },
-      ]}
-      onPress={handlePress}
-    >
-      <FontAwesome5 name="bars" size={18} color={colors.primary} />
-    </TouchableOpacity>
-  );
-}
-
-
 
 export default function TabLayout() {
   const { colors } = useTheme();
-  const [currentRoute, setCurrentRoute] = React.useState("Dashboard");
 
   return (
     <HeaderProvider>
       <ScrollContextProvider>
         <View style={styles.container}>
           <Tabs
-            tabBar={(props: any) => <TabBar {...props} />}
             screenOptions={({ route }: { route: any }) => ({
-              headerShown: false, // Hide default header
+              headerShown: true, // Show default header temporarily 
               animation: "fade",
               tabBarStyle: {
                 backgroundColor: colors.surface,
@@ -73,75 +34,28 @@ export default function TabLayout() {
           <Tabs.Screen
             name="index"
             options={{
-              title: "Dashboard",
-              tabBarIcon: ({ color, size }) => (
+              title: "Photo Editor",
+              tabBarIcon: ({ color, size }: { color: string; size: number }) => (
                 <FontAwesome5
-                  name="tachometer-alt"
+                  name="image"
                   size={size || 20}
                   color={color}
                 />
               ),
-            }}
-            listeners={{
-              focus: () => setCurrentRoute("Dashboard"),
-            }}
-          />
-          <Tabs.Screen
-            name="add-member"
-            options={{
-              title: "Create",
-              tabBarIcon: ({ color, size }) => (
-                <FontAwesome5
-                  name="users"
-                  size={size || 20}
-                  color={color}
-                  solid
-                />
-              ),
-            }}
-            listeners={{
-              focus: () => setCurrentRoute("Create"),
-            }}
-          />
-          <Tabs.Screen
-            name="settle"
-            options={{
-              title: "Manage",
-              tabBarIcon: ({ color, size }) => (
-                <FontAwesome5
-                  name="cogs"
-                  size={size || 20}
-                  color={color}
-                  solid
-                />
-              ),
-            }}
-            listeners={{
-              focus: () => setCurrentRoute("Manage"),
-            }}
-          />
-          <Tabs.Screen
-            name="add-expense"
-            options={{
-              title: "Connect",
-              tabBarIcon: ({ color, size }) => (
-                <FontAwesome5 name="plus" size={size || 20} color={color} />
-              ),
-            }}
-            listeners={{
-              focus: () => setCurrentRoute("Connect"),
             }}
           />
         </Tabs>
         
-        {/* Animated Header Overlay */}
+        {/* Animated Header Overlay - Temporarily disabled */}
+        {/*
         <AnimatedHeader
           title={currentRoute}
-          headerLeft={<CustomDrawerToggle />}
+          headerLeft={null}
           backgroundColor={colors.headerBackground}
           titleColor={colors.text}
           enableBlur={true}
         />
+        */}
         </View>
       </ScrollContextProvider>
     </HeaderProvider>
@@ -151,13 +65,5 @@ export default function TabLayout() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  toggleButtonContainer: {
-    borderRadius: 20,
-    width: 40,
-    height: 40,
-    alignItems: "center",
-    justifyContent: "center",
-    marginLeft: 8,
   },
 });

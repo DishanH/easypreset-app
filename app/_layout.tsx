@@ -1,11 +1,11 @@
 import React from "react";
+import { Slot } from "expo-router";
 import Toast from 'react-native-toast-message';
 import { BottomSheetProvider } from "../src/providers/BottomSheetProvider";
 import { ModalProvider } from "../src/providers/ModalProvider";
 import { ThemeProvider, AuthProvider, SubscriptionProvider, SettingsProvider } from "../contexts";
 import { toastConfig } from "../lib/toastConfig";
 import { StatusBarManager } from "../src/shared/components/layout";
-import { RootNavigator } from "../src/navigation/RootNavigator";
 
 // Root layout component with providers
 export default function RootLayout() {
@@ -17,7 +17,7 @@ export default function RootLayout() {
             <BottomSheetProvider>
               <ModalProvider>
                 <StatusBarManager />
-                <RootNavigator />
+                <Slot />
                 <Toast config={toastConfig} />
               </ModalProvider>
             </BottomSheetProvider>

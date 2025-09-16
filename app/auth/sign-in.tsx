@@ -11,10 +11,10 @@ import {
   TouchableOpacity,
   View,
   ScrollView,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
-import Button from '../../src/shared/components/ui/Button';
 import { SocialAuthButtons } from '../../components/auth/SocialAuthButtons';
 import AuthErrorCard from '../../components/auth/AuthErrorCard';
 import { useAuth, useTheme } from '../../contexts';
@@ -28,12 +28,14 @@ const SignInScreen = () => {
   const { colors } = useTheme();
   const { signIn, isLoading, resendVerificationEmail, authError, setAuthError } = useAuth();
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState(AUTH_CONFIG.BYPASS_AUTH ? AUTH_CONFIG.TEST_CREDENTIALS.email : '');
+  const [password, setPassword] = useState(AUTH_CONFIG.BYPASS_AUTH ? AUTH_CONFIG.TEST_CREDENTIALS.password : '');
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
 
   const handleSignIn = async () => {
+    console.log('Sign in button pressed'); // Debug log
+    
     if (!email || !password) {
       setAuthError({
         type: 'generic',
@@ -45,8 +47,14 @@ const SignInScreen = () => {
     // Clear previous errors
     setAuthError(null);
 
+    console.log('Calling signIn with:', { email, password }); // Debug log
+
     const result = await signIn(email, password);
+    
+    console.log('Sign in result:', result); // Debug log
+    
     if (result.success) {
+      console.log('Sign in successful, user should be authenticated'); // Debug log
       // no need to show toast, we will show it in the home screen
       // Toast.show({
       //   type: 'success',
@@ -54,6 +62,8 @@ const SignInScreen = () => {
       //   text2: 'You have been signed in successfully',
       // });
     } else if (result.error) {
+      console.log('Sign in error:', result.error); // Debug log
+      
       // For email verification errors, navigate to dedicated screen
       if (result.error.type === 'email_not_confirmed') {
         // The auth context has already set pendingVerificationEmail
@@ -217,15 +227,26 @@ const SignInScreen = () => {
                 </TouchableOpacity>
               </View>
 
-              {/* Sign In Button - Using new semantic variant */}
-              <Button
-                title="Sign In"
-                variant="primary"
+              {/* Sign In Button - Using TouchableOpacity for debugging */}
+              <TouchableOpacity
+                style={[
+                  styles.button,
+                  {
+                    backgroundColor: colors.primary,
+                    opacity: isLoading ? 0.5 : 1,
+                  }
+                ]}
                 onPress={handleSignIn}
                 disabled={isLoading}
-                loading={isLoading}
-                style={styles.button}
-              />
+              >
+                {isLoading ? (
+                  <ActivityIndicator size="small" color="white" />
+                ) : (
+                  <Text style={[styles.buttonText, { color: colors.background }]}>
+                    Sign In
+                  </Text>
+                )}
+              </TouchableOpacity>
 
               {/* Forgot Password */}
               <TouchableOpacity style={styles.forgotPassword}>

@@ -63,6 +63,15 @@ export function AuthenticatedLayout() {
         }}
       />
       <Drawer.Screen
+        name="photo-editor"
+        options={{
+          drawerLabel: "Photo Editor",
+          drawerIcon: ({ color }) => (
+            <FontAwesome5 name="image" size={20} color={color} />
+          ),
+        }}
+      />
+      <Drawer.Screen
         name="settings"
         options={{
           drawerLabel: "Settings",
